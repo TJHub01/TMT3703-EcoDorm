@@ -18,7 +18,7 @@ An Android application built with **Kotlin** and **Firebase Cloud Firestore** fo
 
 ## Team Git Workflow (Important!)
 To avoid overwriting each other's code, **do not push directly to `master`**:
-1. **Create a new branch** for your task (e.g., `name-feature-name`) before making edits.
+1. **Create a new branch** for your task (e.g., `feature-your name`) before making edits.
 2. **Commit and push** your changes to **your own branch**.
 3. Open a **Pull Request (PR)** on GitHub when your feature is ready to be reviewed and merged into `master`.
 
