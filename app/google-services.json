@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "538120818048",
+    "project_id": "ecodorm-4d021",
+    "storage_bucket": "ecodorm-4d021.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:538120818048:android:5d765042fcbd9ffd734565",
+        "android_client_info": {
+          "package_name": "com.ecodorm.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDXVMFhvt0VNKyeUOKqssN0k7L9p4tEJgw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
