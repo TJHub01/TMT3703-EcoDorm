@@ -13,6 +13,7 @@ class StudentDashboardActivity : AppCompatActivity() {
         setContentView(R.layout.activity_student_dashboard)
 
         val btnLogout = findViewById<Button>(R.id.btnLogout)
+        val btnSubmitReport = findViewById<Button>(R.id.btnSubmitReport)
 
         btnLogout.setOnClickListener {
             FirebaseAuth.getInstance().signOut()
@@ -23,5 +24,12 @@ class StudentDashboardActivity : AppCompatActivity() {
 
             finish()
         }
+
+        btnSubmitReport.setOnClickListener {
+            startActivity(
+                Intent(this, SubmitReportActivity::class.java)
+            )
+        }
+
     }
 }
