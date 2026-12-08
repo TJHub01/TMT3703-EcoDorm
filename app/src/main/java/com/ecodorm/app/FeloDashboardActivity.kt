@@ -12,6 +12,7 @@ class FeloDashboardActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_felo_dashboard)
 
+        val btnViewReports = findViewById<Button>(R.id.btnViewReports)
         val btnLogout = findViewById<Button>(R.id.btnLogout)
 
         btnLogout.setOnClickListener {
@@ -23,5 +24,12 @@ class FeloDashboardActivity : AppCompatActivity() {
 
             finish()
         }
+
+        btnViewReports.setOnClickListener {
+            startActivity(
+                Intent(this, ViewReportsActivity::class.java)
+            )
+        }
+
     }
 }
