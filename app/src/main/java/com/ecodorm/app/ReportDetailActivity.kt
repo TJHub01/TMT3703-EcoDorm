@@ -24,6 +24,9 @@ class ReportDetailActivity : AppCompatActivity() {
         val btnDone =
             findViewById<Button>(R.id.btnDone)
 
+        val btnDelete =
+            findViewById<Button>(R.id.btnDelete)
+
         val documentId =
             intent.getStringExtra("documentId") ?: ""
 
@@ -79,5 +82,24 @@ class ReportDetailActivity : AppCompatActivity() {
                     ).show()
                 }
         }
+
+        btnDelete.setOnClickListener {
+
+            FirebaseFirestore.getInstance()
+                .collection("reports")
+                .document(documentId)
+                .delete()
+                .addOnSuccessListener {
+
+                    Toast.makeText(
+                        this,
+                        "Report deleted",
+                        Toast.LENGTH_SHORT
+                    ).show()
+
+                    finish()
+                }
+        }
+
     }
 }
