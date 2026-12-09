@@ -1,12 +1,16 @@
 package com.ecodorm.app
 
+import android.content.Intent
 import android.os.Bundle
 import android.widget.ArrayAdapter
 import android.widget.ListView
 import androidx.appcompat.app.AppCompatActivity
+import com.ecodorm.app.model.ReportItem
 import com.google.firebase.firestore.FirebaseFirestore
 
 class ViewReportsActivity : AppCompatActivity() {
+
+    private val reports = mutableListOf<ReportItem>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -20,28 +24,29 @@ class ViewReportsActivity : AppCompatActivity() {
             .get()
             .addOnSuccessListener { documents ->
 
-                val reportList = mutableListOf<String>()
+                val displayList = mutableListOf<String>()
+
+                reports.clear()
 
                 for (document in documents) {
 
-                    val issueType =
-                        document.getString("issueType")
+                    val report = ReportItem(
+                        documentId = document.id,
+                        issueType = document.getString("issueType") ?: "",
+                        location = document.getString("location") ?: "",
+                        description = document.getString("description") ?: "",
+                        status = document.getString("status") ?: "",
+                        userEmail = document.getString("userEmail") ?: ""
+                    )
 
-                    val location =
-                        document.getString("location")
+                    reports.add(report)
 
-                    val status =
-                        document.getString("status")
-
-                    val userEmail =
-                        document.getString("userEmail")
-
-                    reportList.add(
+                    displayList.add(
                         """
-                        Issue: $issueType
-                        Location: $location
-                        Status: $status
-                        User: $userEmail
+Issue: ${report.issueType}
+Location: ${report.location}
+Status: ${report.status}
+User: ${report.userEmail}
                         """.trimIndent()
                     )
                 }
@@ -49,10 +54,47 @@ class ViewReportsActivity : AppCompatActivity() {
                 val adapter = ArrayAdapter(
                     this,
                     android.R.layout.simple_list_item_1,
-                    reportList
+                    displayList
                 )
 
                 lvAllReports.adapter = adapter
+
+                lvAllReports.setOnItemClickListener { _, _, position, _ ->
+
+                    val selectedReport = reports[position]
+
+                    val intent = Intent(
+                        this,
+                        ReportDetailActivity::class.java
+                    )
+
+                    intent.putExtra(
+                        "documentId",
+                        selectedReport.documentId
+                    )
+
+                    intent.putExtra(
+                        "issueType",
+                        selectedReport.issueType
+                    )
+
+                    intent.putExtra(
+                        "location",
+                        selectedReport.location
+                    )
+
+                    intent.putExtra(
+                        "description",
+                        selectedReport.description
+                    )
+
+                    intent.putExtra(
+                        "status",
+                        selectedReport.status
+                    )
+
+                    startActivity(intent)
+                }
             }
     }
 }
