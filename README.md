@@ -4,7 +4,7 @@ An Android application built with **Kotlin** and **Firebase Cloud Firestore** fo
 
 ## Tech Stack
 * **IDE:** Android Studio
-* **Language:** Kotlin (Jetpack Compose)
+* **Language:** Kotlin with XML layouts and AndroidX AppCompat
 * **Database:** Firebase Cloud Firestore
 
 ## Getting Started (For Teammates)

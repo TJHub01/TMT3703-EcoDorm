@@ -47,7 +47,7 @@ class MyReportsActivity : AppCompatActivity() {
                 retrying.remove(entry.id)
                 onComplete()
                 if (manual) message(if (result.isSuccessful) "Report uploaded."
-                    else "Upload failed. Your report is still saved here.")
+                    else ReportUploadFailure.from(result.exception).message)
             }
         }
 
@@ -57,7 +57,9 @@ class MyReportsActivity : AppCompatActivity() {
             val rows = local.map { entry ->
                 val status = when {
                     entry.isDraft -> "Draft · Tap to edit or delete"
+                    entry.isRejected -> "Upload Rejected · Tap for options"
                     entry.id in retrying -> "Pending Upload · Trying now…"
+                    entry.failure == ReportUploadFailure.CONNECTION -> "Pending Upload · Connection unavailable · Tap to retry"
                     else -> "Pending Upload · Tap to retry"
                 }
                 val label = if (entry.isDraft) "Saved" else "Reported"
@@ -73,8 +75,8 @@ class MyReportsActivity : AppCompatActivity() {
             list.adapter = ArrayAdapter(this, android.R.layout.simple_list_item_1, rows + uploadedRows)
             list.setOnItemClickListener { _, _, position, _ ->
                 val entry = local.getOrNull(position) ?: return@setOnItemClickListener
-                if (entry.isDraft) {
-                    showDraftOptions(queue, entry)
+                if (entry.hasLocalActions) {
+                    showLocalOptions(queue, entry)
                 } else {
                     retry(entry, manual = true, onComplete = ::render)
                     render()
@@ -95,32 +97,50 @@ class MyReportsActivity : AppCompatActivity() {
                 uploaded = snapshot?.documents.orEmpty().sortedByDescending { it.reportTime() }
                 val serverReached = snapshot?.metadata?.isFromCache == false
                 if (serverReached && !connected) {
-                    queue.entries().filterNot { it.isDraft }.forEach { retry(it, manual = false, onComplete = ::render) }
+                    queue.entries().filterNot { it.hasLocalActions }.forEach { retry(it, manual = false, onComplete = ::render) }
                 }
                 connected = serverReached
                 render()
             }
     }
 
-    private fun showDraftOptions(queue: PendingReports, entry: PendingReports.Entry) {
-        AlertDialog.Builder(this)
-            .setTitle(entry.issue.ifEmpty { "Draft report" })
-            .setItems(arrayOf("Edit draft", "Delete draft")) { _, action ->
-                if (action == 0) {
-                    startActivity(Intent(this, SubmitReportActivity::class.java).putExtra("draftId", entry.id))
-                } else {
-                    AlertDialog.Builder(this)
-                        .setTitle("Delete draft?")
-                        .setMessage("This removes the draft from this device.")
-                        .setNegativeButton("Cancel", null)
-                        .setPositiveButton("Delete") { _, _ ->
-                            if (!queue.deleteDraft(entry.id)) message("Could not delete the draft.")
-                        }
-                        .show()
-                }
-            }
+    private fun showLocalOptions(queue: PendingReports, entry: PendingReports.Entry) {
+        val rejected = entry.isRejected
+        val builder = AlertDialog.Builder(this)
+            .setTitle(if (rejected) "Upload rejected" else entry.issue.ifEmpty { "Draft report" })
             .setNegativeButton("Cancel", null)
-            .show()
+
+        fun edit() {
+            startActivity(Intent(this, SubmitReportActivity::class.java).putExtra("draftId", entry.id))
+        }
+
+        fun confirmDelete() {
+            AlertDialog.Builder(this)
+                .setTitle(if (rejected) "Discard rejected report?" else "Delete draft?")
+                .setMessage(if (rejected) "This removes the local copy only. Any report already received by Firebase stays there."
+                    else "This removes the draft from this device.")
+                .setNegativeButton("Cancel", null)
+                .setPositiveButton(if (rejected) "Discard" else "Delete") { _, _ ->
+                    val removed = if (rejected) queue.discardRejected(entry.id) else queue.deleteDraft(entry.id)
+                    if (!removed) message("Could not remove the local report.")
+                }
+                .show()
+        }
+
+        if (rejected) {
+            builder.setMessage(entry.failure?.message)
+            if (entry.canEdit) {
+                builder.setPositiveButton("Edit report") { _, _ -> edit() }
+                    .setNeutralButton("Discard…") { _, _ -> confirmDelete() }
+            } else {
+                builder.setPositiveButton("Discard…") { _, _ -> confirmDelete() }
+            }
+        } else {
+            builder.setItems(arrayOf("Edit draft", "Delete draft")) { _, action ->
+                if (action == 0) edit() else confirmDelete()
+            }
+        }
+        builder.show()
     }
 
     private fun message(text: String) = Toast.makeText(this, text, Toast.LENGTH_LONG).show()

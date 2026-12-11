@@ -58,8 +58,8 @@ class SubmitReportActivity : AppCompatActivity() {
         val queue = PendingReports(this, user.uid)
         val draftId = intent.getStringExtra("draftId")
         val draft = draftId?.let(queue::entry)
-        if (draftId != null && draft?.isDraft != true) {
-            message("This draft is no longer available.")
+        if (draftId != null && draft?.canEdit != true) {
+            message("This report is no longer available to edit.")
             finish()
             return
         }
