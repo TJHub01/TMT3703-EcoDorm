@@ -1,0 +1,45 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null && request.auth.token.email is string;
+    }
+
+    // Prototype role provisioned through Firebase Authentication.
+    function isFelo() {
+      return signedIn() && request.auth.token.email == 'felo@ecodorm.com';
+    }
+
+    function isOwner() {
+      return signedIn() && resource.data.userEmail == request.auth.token.email;
+    }
+
+    function ownsReportId(reportId) {
+      return signedIn() && reportId.matches(request.auth.uid + '_[0-9a-f-]{36}');
+    }
+
+    match /reports/{reportId} {
+      allow get: if isFelo() || isOwner()
+        || (ownsReportId(reportId) && resource == null);
+      allow list: if isFelo() || isOwner();
+
+      allow create: if ownsReportId(reportId) && !isFelo()
+        && request.resource.data.keys().hasOnly([
+          'issueType', 'location', 'description', 'userEmail', 'userId', 'status', 'createdAt'
+        ])
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.userEmail == request.auth.token.email
+        && request.resource.data.issueType in ['Light Left On', 'Air Conditioner Left On', 'Other']
+        && request.resource.data.location is string && request.resource.data.location.size() > 0
+        && request.resource.data.description is string && request.resource.data.description.size() > 0
+        && request.resource.data.status == 'Pending'
+        && request.resource.data.createdAt == request.time;
+
+      allow update: if isFelo()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+        && ((resource.data.status == 'Pending' && request.resource.data.status == 'In Progress')
+          || (resource.data.status == 'In Progress' && request.resource.data.status == 'Done'));
+      allow delete: if isFelo();
+    }
+  }
+}

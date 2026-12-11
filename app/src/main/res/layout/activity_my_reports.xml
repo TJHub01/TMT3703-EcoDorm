@@ -14,6 +14,14 @@
         android:textStyle="bold"
         android:layout_marginBottom="16dp" />
 
+    <TextView
+        android:id="@+id/reportMessage"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:accessibilityLiveRegion="polite"
+        android:padding="16dp"
+        android:visibility="gone" />
+
     <ListView
         android:id="@+id/lvReports"
         android:layout_width="match_parent"

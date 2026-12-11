@@ -1,198 +1,90 @@
 package com.ecodorm.app
 
+import android.Manifest
+import android.content.ActivityNotFoundException
+import android.content.pm.PackageManager
 import android.os.Bundle
-import android.app.Activity
-import android.content.Intent
-import android.graphics.Bitmap
-import android.provider.MediaStore
-import android.widget.ImageView
+import android.view.View
 import android.widget.ArrayAdapter
 import android.widget.Button
 import android.widget.EditText
+import android.widget.ImageView
 import android.widget.Spinner
 import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
-import com.google.firebase.auth.FirebaseAuth
-import com.google.firebase.firestore.FirebaseFirestore
-import android.Manifest
-import android.content.pm.PackageManager
-import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
+import com.google.firebase.auth.FirebaseAuth
 
 class SubmitReportActivity : AppCompatActivity() {
-
-    private lateinit var firestore: FirebaseFirestore
-    private val CAMERA_REQUEST_CODE = 100
-    private val CAMERA_PERMISSION_CODE = 101
+    private val camera = registerForActivityResult(ActivityResultContracts.TakePicturePreview()) { photo ->
+        if (photo != null) {
+            findViewById<ImageView>(R.id.imgPreview).apply {
+                setImageBitmap(photo)
+                visibility = View.VISIBLE
+            }
+        }
+    }
+    private val permission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) openCamera() else message("Camera permission denied. You can still submit a report.")
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_submit_report)
+        val user = FirebaseAuth.getInstance().currentUser
+        val email = user?.email
+        if (user == null || email == null || email == FELO_EMAIL) {
+            finish()
+            return
+        }
 
+        val issues = findViewById<Spinner>(R.id.spIssueType)
+        val location = findViewById<EditText>(R.id.etLocation)
+        val description = findViewById<EditText>(R.id.etDescription)
+        val submit = findViewById<Button>(R.id.btnSubmit)
+        val queue = PendingReports(this, user.uid)
+        issues.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_item,
+            listOf("Light Left On", "Air Conditioner Left On", "Other")).apply {
+            setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+        }
 
-
-
-        firestore = FirebaseFirestore.getInstance()
-
-        val spIssueType = findViewById<Spinner>(R.id.spIssueType)
-        val etLocation = findViewById<EditText>(R.id.etLocation)
-        val etDescription = findViewById<EditText>(R.id.etDescription)
-        val btnSubmit = findViewById<Button>(R.id.btnSubmit)
-
-        val btnTakePhoto =
-            findViewById<Button>(R.id.btnTakePhoto)
-
-        val imgPreview =
-            findViewById<ImageView>(R.id.imgPreview)
-
-        val issueTypes = arrayOf(
-            "Light Left On",
-            "Air Conditioner Left On",
-            "Other"
-        )
-
-        val adapter = ArrayAdapter(
-            this,
-            android.R.layout.simple_spinner_item,
-            issueTypes
-        )
-
-        adapter.setDropDownViewResource(
-            android.R.layout.simple_spinner_dropdown_item
-        )
-
-        spIssueType.adapter = adapter
-
-        btnTakePhoto.setOnClickListener {
-
-            if (
-                ContextCompat.checkSelfPermission(
-                    this,
-                    Manifest.permission.CAMERA
-                )
-                == PackageManager.PERMISSION_GRANTED
-            ) {
-
-                val cameraIntent =
-                    Intent(MediaStore.ACTION_IMAGE_CAPTURE)
-
-                startActivityForResult(
-                    cameraIntent,
-                    CAMERA_REQUEST_CODE
-                )
-
+        findViewById<Button>(R.id.btnTakePhoto).setOnClickListener {
+            if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) ==
+                PackageManager.PERMISSION_GRANTED) {
+                openCamera()
             } else {
-
-                ActivityCompat.requestPermissions(
-                    this,
-                    arrayOf(Manifest.permission.CAMERA),
-                    CAMERA_PERMISSION_CODE
-                )
+                permission.launch(Manifest.permission.CAMERA)
             }
         }
 
+        submit.setOnClickListener {
+            val place = location.text.toString().trim()
+            val details = description.text.toString().trim()
+            location.error = if (place.isEmpty()) "Enter a location" else null
+            description.error = if (details.isEmpty()) "Enter a description" else null
+            if (place.isEmpty() || details.isEmpty()) return@setOnClickListener
 
-        btnSubmit.setOnClickListener {
-
-            val issueType = spIssueType.selectedItem.toString()
-            val location = etLocation.text.toString().trim()
-            val description = etDescription.text.toString().trim()
-
-            if (location.isEmpty() || description.isEmpty()) {
-                Toast.makeText(
-                    this,
-                    "Please complete all fields",
-                    Toast.LENGTH_SHORT
-                ).show()
-
+            submit.isEnabled = false
+            val entry = queue.save(issues.selectedItem.toString(), place, details)
+            if (entry == null) {
+                message("Could not save the report on this device.")
+                submit.isEnabled = true
                 return@setOnClickListener
             }
-
-            val report = hashMapOf(
-                "issueType" to issueType,
-                "location" to location,
-                "description" to description,
-                "status" to "Pending",
-                "userEmail" to FirebaseAuth
-                    .getInstance()
-                    .currentUser?.email
-            )
-
-            firestore.collection("reports")
-                .add(report)
-                .addOnSuccessListener {
-
-                    Toast.makeText(
-                        this,
-                        "Report submitted successfully",
-                        Toast.LENGTH_SHORT
-                    ).show()
-
-                    finish()
-                }
-                .addOnFailureListener {
-
-                    Toast.makeText(
-                        this,
-                        "Failed to submit report",
-                        Toast.LENGTH_SHORT
-                    ).show()
-                }
+            queue.upload(entry, email)
+            message("Report saved. Check My Reports for upload status.")
+            finish()
         }
     }
 
-    override fun onActivityResult(
-        requestCode: Int,
-        resultCode: Int,
-        data: Intent?
-    ) {
-        super.onActivityResult(
-            requestCode,
-            resultCode,
-            data
-        )
-
-        if (
-            requestCode == CAMERA_REQUEST_CODE &&
-            resultCode == Activity.RESULT_OK
-        ) {
-
-            val imageBitmap =
-                data?.extras?.get("data") as Bitmap
-
-            val imgPreview =
-                findViewById<ImageView>(R.id.imgPreview)
-
-            imgPreview.setImageBitmap(
-                imageBitmap
-            )
+    private fun openCamera() {
+        try {
+            camera.launch(null)
+        } catch (_: ActivityNotFoundException) {
+            message("No camera app is available on this device.")
         }
     }
 
-    override fun onRequestPermissionsResult(
-        requestCode: Int,
-        permissions: Array<out String>,
-        grantResults: IntArray
-    ) {
-        super.onRequestPermissionsResult(
-            requestCode,
-            permissions,
-            grantResults
-        )
-
-        if (
-            requestCode == CAMERA_PERMISSION_CODE &&
-            grantResults.isNotEmpty() &&
-            grantResults[0] == PackageManager.PERMISSION_GRANTED
-        ) {
-
-            val cameraIntent =
-                Intent(MediaStore.ACTION_IMAGE_CAPTURE)
-
-            startActivityForResult(
-                cameraIntent,
-                CAMERA_REQUEST_CODE
-            )
-        }
-    }
+    private fun message(text: String) = Toast.makeText(this, text, Toast.LENGTH_LONG).show()
 }

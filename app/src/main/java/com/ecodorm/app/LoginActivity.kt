@@ -38,7 +38,7 @@ class LoginActivity : AppCompatActivity() {
             auth.signInWithEmailAndPassword(email, password)
                 .addOnSuccessListener {
 
-                    if (email == "felo@ecodorm.com") {
+                    if (auth.currentUser?.email == FELO_EMAIL) {
                         startActivity(
                             Intent(
                                 this,
