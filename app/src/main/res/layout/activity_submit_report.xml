@@ -23,6 +23,15 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"/>
 
+        <TextView
+            android:id="@+id/issueError"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:accessibilityLiveRegion="polite"
+            android:text="@string/choose_issue_type"
+            android:textColor="?attr/colorError"
+            android:visibility="gone" />
+
         <EditText
             android:id="@+id/etLocation"
             android:layout_width="match_parent"
@@ -45,7 +54,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
-            android:text="Report only places you are authorized to access. Stay out of private and restricted areas. Avoid capturing identifiable people. Photos are previewed on this device." />
+            android:text="Report only places you are authorized to access. Stay out of private and restricted areas. Avoid capturing identifiable people. Demo reports share the photo filename and a placeholder." />
 
         <Button
             android:id="@+id/btnTakePhoto"
@@ -63,6 +72,30 @@
             android:scaleType="centerCrop"
             android:contentDescription="Captured photo preview"
             android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/photoAttachment"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:accessibilityLiveRegion="polite"
+            android:visibility="gone" />
+
+        <Button
+            android:id="@+id/btnRemovePhoto"
+            style="?attr/borderlessButtonStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/remove_photo"
+            android:visibility="gone" />
+
+        <Button
+            android:id="@+id/btnSaveDraft"
+            style="?attr/materialButtonOutlinedStyle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="@string/save_draft" />
 
         <Button
             android:id="@+id/btnSubmit"

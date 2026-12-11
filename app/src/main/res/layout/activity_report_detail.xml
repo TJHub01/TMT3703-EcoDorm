@@ -43,6 +43,31 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="12dp" />
 
+    <TextView
+        android:id="@+id/tvUploadedAt"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:visibility="gone" />
+
+    <ImageView
+        android:id="@+id/reportPhotoPlaceholder"
+        android:layout_width="match_parent"
+        android:layout_height="120dp"
+        android:layout_marginTop="16dp"
+        android:background="?attr/colorSurfaceVariant"
+        android:contentDescription="@string/demo_image_placeholder"
+        android:padding="32dp"
+        android:scaleType="fitCenter"
+        android:src="@drawable/ic_photo_placeholder"
+        android:visibility="gone" />
+
+    <TextView
+        android:id="@+id/tvPhotoName"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:visibility="gone" />
+
     <Button
         android:id="@+id/btnInProgress"
         android:layout_width="match_parent"

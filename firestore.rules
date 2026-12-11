@@ -18,6 +18,12 @@ service cloud.firestore {
       return signedIn() && reportId.matches(request.auth.uid + '_[0-9a-f-]{36}');
     }
 
+    function validDemoPhoto(data) {
+      return (!('photoName' in data) && !('photoPlaceholder' in data))
+        || (data.photoName is string && data.photoName.matches('ecodorm_[0-9]+[.]jpg')
+          && data.photoName.size() <= 64 && data.photoPlaceholder == 'demo-photo-placeholder');
+    }
+
     match /reports/{reportId} {
       allow get: if isFelo() || isOwner()
         || (ownsReportId(reportId) && resource == null);
@@ -25,7 +31,8 @@ service cloud.firestore {
 
       allow create: if ownsReportId(reportId) && !isFelo()
         && request.resource.data.keys().hasOnly([
-          'issueType', 'location', 'description', 'userEmail', 'userId', 'status', 'createdAt'
+          'issueType', 'location', 'description', 'userEmail', 'userId', 'status', 'createdAt',
+          'reportedAt', 'photoName', 'photoPlaceholder'
         ])
         && request.resource.data.userId == request.auth.uid
         && request.resource.data.userEmail == request.auth.token.email
@@ -33,7 +40,9 @@ service cloud.firestore {
         && request.resource.data.location is string && request.resource.data.location.size() > 0
         && request.resource.data.description is string && request.resource.data.description.size() > 0
         && request.resource.data.status == 'Pending'
-        && request.resource.data.createdAt == request.time;
+        && request.resource.data.createdAt == request.time
+        && (!('reportedAt' in request.resource.data) || request.resource.data.reportedAt is timestamp)
+        && validDemoPhoto(request.resource.data);
 
       allow update: if isFelo()
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
