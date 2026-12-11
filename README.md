@@ -16,6 +16,13 @@ An Android application built with **Kotlin** and **Firebase Cloud Firestore** fo
 3. **Run the App:**
    * Connect an Android device or start an emulator and click **Run**.
 
+## Prototype report workflow
+
+- Students can retry saved text reports from **My Reports**. A report stays on the device while it shows **Pending Upload**.
+- The Felo reviews reports in order from **Pending** to **In Progress** to **Done**.
+- Review and test [the included Firestore rules](firestore.rules) in a test Firebase project before applying them to the demo project. The rules protect Felo actions at the backend and expect the designated Felo account to be provisioned in Firebase Authentication.
+- See the [prototype report and evaluation plan](docs/final-report.md) for test cases and current limitations.
+
 ## Team Git Workflow (Important!)
 To avoid overwriting each other's code, **do not push directly to `master`**:
 1. **Create a new branch** for your task (e.g., `feature-your name`) before making edits.

@@ -28,6 +28,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:hint="Location"
+            android:inputType="textCapSentences"
             android:layout_marginTop="16dp"/>
 
         <EditText
@@ -35,9 +36,16 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:hint="Description"
+            android:inputType="textMultiLine|textCapSentences"
             android:minLines="3"
             android:gravity="top"
             android:layout_marginTop="16dp"/>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="Report only places you are authorized to access. Stay out of private and restricted areas. Avoid capturing identifiable people. Photos are previewed on this device." />
 
         <Button
             android:id="@+id/btnTakePhoto"
@@ -52,7 +60,9 @@
             android:layout_height="200dp"
             android:layout_gravity="center"
             android:layout_marginTop="16dp"
-            android:scaleType="centerCrop" />
+            android:scaleType="centerCrop"
+            android:contentDescription="Captured photo preview"
+            android:visibility="gone" />
 
         <Button
             android:id="@+id/btnSubmit"
