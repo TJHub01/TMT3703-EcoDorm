@@ -78,4 +78,39 @@ class PendingReportsTest {
             preferences.edit().remove(key).commit()
         }
     }
+
+    @Test
+    fun connectionFailureStaysPendingButRejectedReportCanBeCorrectedOrDiscarded() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val owner = "test-${UUID.randomUUID()}"
+        val reports = PendingReports(context, owner)
+        val pending = requireNotNull(reports.save("Other", "Room 22", "Fan left running"))
+        try {
+            assertTrue(reports.recordUploadFailure(pending, ReportUploadFailure.CONNECTION))
+            val reopened = PendingReports(context, owner)
+            val offline = requireNotNull(reopened.entry(pending.id))
+            assertEquals(ReportUploadFailure.CONNECTION, offline.failure)
+            assertFalse(reopened.discardRejected(offline.id))
+            assertNull(reopened.save("Other", "Room 23", "Fan left running", draftId = offline.id))
+
+            assertTrue(reopened.recordUploadFailure(offline, ReportUploadFailure.ACCESS))
+            val rejected = requireNotNull(reports.entry(pending.id))
+            assertTrue(rejected.isRejected)
+            assertEquals("Room 22", rejected.location)
+            val corrected = requireNotNull(reopened.save(
+                "Other", "Room 23", "Fan left running", draftId = rejected.id
+            ))
+            assertEquals(reopened.documentId(pending), reopened.documentId(corrected))
+            assertNull(corrected.failure)
+            assertEquals("Room 23", corrected.location)
+            assertFalse(reopened.discardRejected(corrected.id))
+
+            assertTrue(reopened.recordUploadFailure(corrected, ReportUploadFailure.INVALID_REPORT))
+            assertTrue(reopened.discardRejected(corrected.id))
+            assertNull(reports.entry(corrected.id))
+        } finally {
+            context.getSharedPreferences("pending_reports", 0)
+                .edit().remove("$owner:${pending.id}").commit()
+        }
+    }
 }

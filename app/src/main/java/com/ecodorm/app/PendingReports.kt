@@ -7,6 +7,7 @@ import com.google.android.gms.tasks.Tasks
 import com.google.firebase.Timestamp
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.FirebaseFirestoreException
 import org.json.JSONException
 import org.json.JSONObject
 import java.util.Date
@@ -26,8 +27,13 @@ internal class PendingReports(context: Context, private val uid: String) {
         val description: String,
         val photoName: String?,
         val savedAt: Long?,
-        val isDraft: Boolean
-    )
+        val isDraft: Boolean,
+        val failure: ReportUploadFailure? = null
+    ) {
+        val isRejected: Boolean get() = failure?.rejected == true
+        val hasLocalActions: Boolean get() = isDraft || isRejected
+        val canEdit: Boolean get() = hasLocalActions && failure != ReportUploadFailure.ALREADY_SUBMITTED
+    }
 
     fun entry(id: String): Entry? = read(id, preferences.getString(prefix + id, null))
 
@@ -38,26 +44,45 @@ internal class PendingReports(context: Context, private val uid: String) {
         photoName: String? = null,
         isDraft: Boolean = false,
         draftId: String? = null
-    ): Entry? {
-        if (draftId != null && entry(draftId)?.isDraft != true) return null
-        val entry = Entry(
+    ): Entry? = synchronized(uploads) {
+        if (draftId != null && entry(draftId)?.let { it.canEdit && !isUploading(it) } != true) return null
+        val updated = Entry(
             draftId ?: UUID.randomUUID().toString(),
             issue, location, description, photoName, System.currentTimeMillis(), isDraft
         )
-        val value = JSONObject()
-            .put("issue", issue)
-            .put("location", location)
-            .put("description", description)
-            .put("photoName", photoName)
-            .put("savedAt", entry.savedAt)
-            .put("isDraft", isDraft)
-        return entry.takeIf {
-            preferences.edit().putString(prefix + entry.id, value.toString()).commit()
-        }
+        updated.takeIf(::write)
     }
 
-    fun deleteDraft(id: String): Boolean =
-        entry(id)?.isDraft == true && preferences.edit().remove(prefix + id).commit()
+    fun deleteDraft(id: String): Boolean = deleteLocal(id, rejected = false)
+
+    fun discardRejected(id: String): Boolean = deleteLocal(id, rejected = true)
+
+    private fun deleteLocal(id: String, rejected: Boolean): Boolean = synchronized(uploads) {
+        val report = entry(id) ?: return false
+        val matches = if (rejected) report.isRejected else report.isDraft
+        matches && !isUploading(report) && preferences.edit().remove(prefix + id).commit()
+    }
+
+    private fun isUploading(report: Entry): Boolean =
+        uploads[documentId(report)]?.isComplete == false
+
+    internal fun recordUploadFailure(report: Entry, failure: ReportUploadFailure): Boolean =
+        synchronized(uploads) {
+            if (report.isDraft || report.isRejected || entry(report.id) != report) return false
+            write(report.copy(failure = failure))
+        }
+
+    private fun write(report: Entry): Boolean {
+        val value = JSONObject()
+            .put("issue", report.issue)
+            .put("location", report.location)
+            .put("description", report.description)
+            .put("photoName", report.photoName)
+            .put("savedAt", report.savedAt)
+            .put("isDraft", report.isDraft)
+            .put("uploadFailure", report.failure?.name)
+        return preferences.edit().putString(prefix + report.id, value.toString()).commit()
+    }
 
     fun entries(): List<Entry> = preferences.all.mapNotNull { (key, value) ->
         if (key.startsWith(prefix)) read(key.removePrefix(prefix), value as? String) else null
@@ -71,7 +96,8 @@ internal class PendingReports(context: Context, private val uid: String) {
                 id, data.getString("issue"), data.getString("location"), data.getString("description"),
                 data.optString("photoName").ifEmpty { null },
                 data.optLong("savedAt").takeIf { it > 0 },
-                data.optBoolean("isDraft")
+                data.optBoolean("isDraft"),
+                ReportUploadFailure.entries.firstOrNull { it.name == data.optString("uploadFailure") }
             )
         } catch (_: JSONException) {
             null
@@ -89,8 +115,8 @@ internal class PendingReports(context: Context, private val uid: String) {
     fun upload(entry: Entry, email: String): Task<Void> {
         val documentId = documentId(entry)
         synchronized(uploads) {
-            uploads[documentId]?.let { return it }
-            if (entry.isDraft || this.entry(entry.id) != entry) {
+            uploads[documentId]?.takeUnless { it.isComplete }?.let { return it }
+            if (entry.hasLocalActions || this.entry(entry.id) != entry) {
                 return Tasks.forException(IllegalStateException("Report is no longer pending"))
             }
 
@@ -112,16 +138,33 @@ internal class PendingReports(context: Context, private val uid: String) {
             }
 
             val task = firestore.runTransaction<Void> { transaction ->
-                if (!transaction.get(reference).exists()) transaction.set(reference, values)
+                val existing = transaction.get(reference)
+                if (!existing.exists()) {
+                    transaction.set(reference, values)
+                } else if (existing.get("issueType") != entry.issue ||
+                    existing.get("location") != entry.location ||
+                    existing.get("description") != entry.description ||
+                    existing.get("photoName") != entry.photoName) {
+                    throw FirebaseFirestoreException(
+                        "This report ID already has different submitted content",
+                        FirebaseFirestoreException.Code.ALREADY_EXISTS
+                    )
+                }
                 null
             }.continueWith<Void> { completed ->
-                if (!completed.isSuccessful) throw requireNotNull(completed.exception)
+                if (!completed.isSuccessful) {
+                    val error = requireNotNull(completed.exception)
+                    recordUploadFailure(entry, ReportUploadFailure.from(error))
+                    throw error
+                }
                 check(preferences.edit().remove(prefix + entry.id).commit())
                 null
             }
             uploads[documentId] = task
             task.addOnCompleteListener {
-                synchronized(uploads) { uploads.remove(documentId) }
+                synchronized(uploads) {
+                    if (uploads[documentId] === task) uploads.remove(documentId)
+                }
             }
             return task
         }
