@@ -1,3 +1,12 @@
 <resources>
     <string name="app_name">EcoDorm</string>
+    <string name="choose_issue_type">Select an issue type.</string>
+    <string name="validated_demo_photo_attachment">Photo checked · demo attachment: %1$s</string>
+    <string name="demo_photo_attachment">Demo attachment: %1$s</string>
+    <string name="demo_image_placeholder">Demo image placeholder</string>
+    <string name="remove_photo">Remove photo</string>
+    <string name="save_draft">Save Draft</string>
+    <string name="reported_at">Reported: %1$s</string>
+    <string name="submitted_at">Submitted: %1$s</string>
+    <string name="uploaded_at">Uploaded: %1$s</string>
 </resources>
