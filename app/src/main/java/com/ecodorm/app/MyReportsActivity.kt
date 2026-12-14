@@ -1,59 +1,67 @@
 package com.ecodorm.app
 
 import android.os.Bundle
-import android.widget.ArrayAdapter
-import android.widget.ListView
+import android.view.View
 import androidx.appcompat.app.AppCompatActivity
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
+import com.ecodorm.app.model.ReportItem
+import com.ecodorm.app.ui.ReportAdapter
+import com.ecodorm.app.ui.setupEdgeToEdge
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 
 class MyReportsActivity : AppCompatActivity() {
 
+    private lateinit var adapter: ReportAdapter
+    private lateinit var progressBar: View
+    private lateinit var emptyState: View
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_my_reports)
+        setupEdgeToEdge(findViewById(R.id.rootMyReports))
 
-        val lvReports = findViewById<ListView>(R.id.lvReports)
+        findViewById<View>(R.id.btnBack).setOnClickListener { finish() }
 
-        val firestore = FirebaseFirestore.getInstance()
+        progressBar = findViewById(R.id.progressBar)
+        emptyState = findViewById(R.id.emptyState)
 
-        val currentUserEmail =
-            FirebaseAuth.getInstance().currentUser?.email
+        val rvReports = findViewById<RecyclerView>(R.id.rvReports)
+        adapter = ReportAdapter(showReporter = false)
+        rvReports.layoutManager = LinearLayoutManager(this)
+        rvReports.adapter = adapter
 
-        firestore.collection("reports")
+        loadMyReports()
+    }
+
+    private fun loadMyReports() {
+        val currentUserEmail = FirebaseAuth.getInstance().currentUser?.email
+        progressBar.visibility = View.VISIBLE
+        emptyState.visibility = View.GONE
+
+        FirebaseFirestore.getInstance()
+            .collection("reports")
             .whereEqualTo("userEmail", currentUserEmail)
             .get()
             .addOnSuccessListener { documents ->
-
-                val reportList = mutableListOf<String>()
-
-                for (document in documents) {
-
-                    val issueType =
-                        document.getString("issueType")
-
-                    val location =
-                        document.getString("location")
-
-                    val status =
-                        document.getString("status")
-
-                    reportList.add(
-                        """
-                        Issue: $issueType
-                        Location: $location
-                        Status: $status
-                        """.trimIndent()
+                progressBar.visibility = View.GONE
+                val reportList = documents.map { document ->
+                    ReportItem(
+                        documentId = document.id,
+                        issueType = document.getString("issueType") ?: "",
+                        location = document.getString("location") ?: "",
+                        description = document.getString("description") ?: "",
+                        status = document.getString("status") ?: "",
+                        userEmail = document.getString("userEmail") ?: ""
                     )
                 }
-
-                val adapter = ArrayAdapter(
-                    this,
-                    android.R.layout.simple_list_item_1,
-                    reportList
-                )
-
-                lvReports.adapter = adapter
+                adapter.submitList(reportList)
+                emptyState.visibility = if (reportList.isEmpty()) View.VISIBLE else View.GONE
+            }
+            .addOnFailureListener {
+                progressBar.visibility = View.GONE
+                emptyState.visibility = View.VISIBLE
             }
     }
 }
