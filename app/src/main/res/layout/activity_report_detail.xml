@@ -111,6 +111,22 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="16dp"
+                        android:text="@string/label_date_time" />
+
+                    <TextView
+                        android:id="@+id/tvDateTime"
+                        style="@style/EcoDorm.Text.Body"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:textColor="@color/eco_text_primary"
+                        android:textSize="15sp" />
+
+                    <TextView
+                        style="@style/EcoDorm.Text.Label"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="16dp"
                         android:text="@string/label_description" />
 
                     <TextView

@@ -46,6 +46,23 @@
     <string name="error_empty_credentials">Please enter your email and password.</string>
     <string name="label_location">LOCATION</string>
     <string name="label_description">DESCRIPTION</string>
+    <string name="label_date_time">DATE &amp; TIME</string>
     <string name="label_reported_by">REPORTED BY</string>
     <string name="label_update_status">UPDATE STATUS</string>
+
+    <!-- Date, Time & Filters -->
+    <string name="date_hint">Date</string>
+    <string name="time_hint">Time</string>
+    <string name="filter_location_hint">Filter by location</string>
+    <string name="filter_date">Date</string>
+    <string name="filter_time">Time</string>
+    <string name="filter_clear">Clear</string>
+    <string name="filter_time_dialog_title">Filter by time</string>
+    <string name="filter_time_exact">Pick specific time…</string>
+    <string name="filter_time_morning">Morning (06:00 – 11:59)</string>
+    <string name="filter_time_afternoon">Afternoon (12:00 – 17:59)</string>
+    <string name="filter_time_evening">Evening (18:00 – 23:59)</string>
+    <string name="filter_time_night">Night (00:00 – 05:59)</string>
+    <string name="empty_filtered_reports_title">No matching reports</string>
+    <string name="empty_filtered_reports_body">Try adjusting or clearing your filters.</string>
 </resources>

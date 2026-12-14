@@ -52,6 +52,8 @@ class MyReportsActivity : AppCompatActivity() {
                         issueType = document.getString("issueType") ?: "",
                         location = document.getString("location") ?: "",
                         description = document.getString("description") ?: "",
+                        date = document.getString("date") ?: "",
+                        time = document.getString("time") ?: "",
                         status = document.getString("status") ?: "",
                         userEmail = document.getString("userEmail") ?: ""
                     )

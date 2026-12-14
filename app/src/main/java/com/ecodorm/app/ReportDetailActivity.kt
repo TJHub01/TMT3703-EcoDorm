@@ -22,6 +22,7 @@ class ReportDetailActivity : AppCompatActivity() {
 
         val tvIssueType = findViewById<TextView>(R.id.tvIssueType)
         val tvLocation = findViewById<TextView>(R.id.tvLocation)
+        val tvDateTime = findViewById<TextView>(R.id.tvDateTime)
         val tvDescription = findViewById<TextView>(R.id.tvDescription)
         val tvStatus = findViewById<TextView>(R.id.tvStatus)
         val layoutReporter = findViewById<View>(R.id.layoutReporter)
@@ -34,12 +35,16 @@ class ReportDetailActivity : AppCompatActivity() {
         val documentId = intent.getStringExtra("documentId") ?: ""
         val issueType = intent.getStringExtra("issueType").orEmpty()
         val location = intent.getStringExtra("location").orEmpty()
+        val date = intent.getStringExtra("date").orEmpty()
+        val time = intent.getStringExtra("time").orEmpty()
         val description = intent.getStringExtra("description").orEmpty()
         val status = intent.getStringExtra("status").orEmpty()
         val userEmail = intent.getStringExtra("userEmail").orEmpty()
 
         tvIssueType.text = issueType.ifBlank { "Energy Report" }
         tvLocation.text = location.ifBlank { "-" }
+        val dateTimeLabel = listOf(date, time).filter { it.isNotBlank() }.joinToString(" · ")
+        tvDateTime.text = dateTimeLabel.ifBlank { "-" }
         tvDescription.text = description.ifBlank { "-" }
         tvStatus.bindStatusPill(status)
 
