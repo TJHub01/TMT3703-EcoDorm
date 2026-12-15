@@ -1,5 +1,15 @@
 package com.ecodorm.app
 
+import android.Manifest
+import android.app.Activity
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.graphics.Bitmap
+import android.provider.MediaStore
+import android.widget.ImageView
+import androidx.core.app.ActivityCompat
+import androidx.core.content.ContextCompat
+import com.google.android.material.card.MaterialCardView
 import android.os.Bundle
 import android.view.View
 import android.widget.ArrayAdapter
@@ -24,6 +34,8 @@ import java.util.TimeZone
 class SubmitReportActivity : AppCompatActivity() {
 
     private lateinit var firestore: FirebaseFirestore
+    private val CAMERA_REQUEST_CODE = 100
+    private val CAMERA_PERMISSION_CODE = 101
 
     private val localDateFormat = SimpleDateFormat("yyyy-MM-dd", Locale.US)
     private val utcDateFormat = SimpleDateFormat("yyyy-MM-dd", Locale.US).apply {
@@ -48,6 +60,14 @@ class SubmitReportActivity : AppCompatActivity() {
         val etDate = findViewById<EditText>(R.id.etDate)
         val etTime = findViewById<EditText>(R.id.etTime)
         val etDescription = findViewById<EditText>(R.id.etDescription)
+        val btnTakePhoto =
+            findViewById<Button>(R.id.btnTakePhoto)
+
+        val imgPreview =
+            findViewById<ImageView>(R.id.imgPreview)
+
+        val cardPhotoPreview =
+            findViewById<MaterialCardView>(R.id.cardPhotoPreview)
         val btnSubmit = findViewById<Button>(R.id.btnSubmit)
 
         btnBack.setOnClickListener { finish() }
@@ -101,6 +121,33 @@ class SubmitReportActivity : AppCompatActivity() {
             timePicker.show(supportFragmentManager, "report_time_picker")
         }
 
+        btnTakePhoto.setOnClickListener {
+
+            if (
+                ContextCompat.checkSelfPermission(
+                    this,
+                    Manifest.permission.CAMERA
+                ) == PackageManager.PERMISSION_GRANTED
+            ) {
+
+                val cameraIntent =
+                    Intent(MediaStore.ACTION_IMAGE_CAPTURE)
+
+                startActivityForResult(
+                    cameraIntent,
+                    CAMERA_REQUEST_CODE
+                )
+
+            } else {
+
+                ActivityCompat.requestPermissions(
+                    this,
+                    arrayOf(Manifest.permission.CAMERA),
+                    CAMERA_PERMISSION_CODE
+                )
+            }
+        }
+
         btnSubmit.setOnClickListener {
             val issueType = spIssueType.text.toString().ifBlank { issueTypes.first() }
             val location = etLocation.text.toString().trim()
@@ -147,6 +194,67 @@ class SubmitReportActivity : AppCompatActivity() {
                         Toast.LENGTH_SHORT
                     ).show()
                 }
+        }
+    }
+
+    override fun onActivityResult(
+        requestCode: Int,
+        resultCode: Int,
+        data: Intent?
+    ) {
+        super.onActivityResult(
+            requestCode,
+            resultCode,
+            data
+        )
+
+        if (
+            requestCode == CAMERA_REQUEST_CODE &&
+            resultCode == Activity.RESULT_OK
+        ) {
+
+            val imageBitmap =
+                data?.extras?.get("data") as Bitmap
+
+            val imgPreview =
+                findViewById<ImageView>(R.id.imgPreview)
+
+            val cardPhotoPreview =
+                findViewById<MaterialCardView>(R.id.cardPhotoPreview)
+
+            imgPreview.setImageBitmap(
+                imageBitmap
+            )
+
+            cardPhotoPreview.visibility =
+                View.VISIBLE
+        }
+    }
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray
+    ) {
+        super.onRequestPermissionsResult(
+            requestCode,
+            permissions,
+            grantResults
+        )
+
+        if (
+            requestCode == CAMERA_PERMISSION_CODE &&
+            grantResults.isNotEmpty() &&
+            grantResults[0] == PackageManager.PERMISSION_GRANTED
+        ) {
+
+            val cameraIntent =
+                Intent(MediaStore.ACTION_IMAGE_CAPTURE)
+
+            startActivityForResult(
+                cameraIntent,
+                CAMERA_REQUEST_CODE
+            )
         }
     }
 }
