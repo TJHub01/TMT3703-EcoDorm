@@ -28,7 +28,9 @@ internal class PendingReports(context: Context, private val uid: String) {
         val photoName: String?,
         val savedAt: Long?,
         val isDraft: Boolean,
-        val failure: ReportUploadFailure? = null
+        val failure: ReportUploadFailure? = null,
+        val date: String? = null,
+        val time: String? = null
     ) {
         val isRejected: Boolean get() = failure?.rejected == true
         val hasLocalActions: Boolean get() = isDraft || isRejected
@@ -43,12 +45,15 @@ internal class PendingReports(context: Context, private val uid: String) {
         description: String,
         photoName: String? = null,
         isDraft: Boolean = false,
-        draftId: String? = null
+        draftId: String? = null,
+        date: String? = null,
+        time: String? = null
     ): Entry? = synchronized(uploads) {
         if (draftId != null && entry(draftId)?.let { it.canEdit && !isUploading(it) } != true) return null
         val updated = Entry(
             draftId ?: UUID.randomUUID().toString(),
-            issue, location, description, photoName, System.currentTimeMillis(), isDraft
+            issue, location, description, photoName, System.currentTimeMillis(), isDraft,
+            date = date, time = time
         )
         updated.takeIf(::write)
     }
@@ -74,6 +79,8 @@ internal class PendingReports(context: Context, private val uid: String) {
 
     private fun write(report: Entry): Boolean {
         val value = JSONObject()
+            .put("date", report.date)
+            .put("time", report.time)
             .put("issue", report.issue)
             .put("location", report.location)
             .put("description", report.description)
@@ -97,7 +104,9 @@ internal class PendingReports(context: Context, private val uid: String) {
                 data.optString("photoName").ifEmpty { null },
                 data.optLong("savedAt").takeIf { it > 0 },
                 data.optBoolean("isDraft"),
-                ReportUploadFailure.entries.firstOrNull { it.name == data.optString("uploadFailure") }
+                ReportUploadFailure.entries.firstOrNull { it.name == data.optString("uploadFailure") },
+                data.optString("date").ifBlank { null },
+                data.optString("time").ifBlank { null }
             )
         } catch (_: JSONException) {
             null
@@ -131,6 +140,10 @@ internal class PendingReports(context: Context, private val uid: String) {
                 "status" to "Pending",
                 "createdAt" to FieldValue.serverTimestamp()
             )
+            if (entry.date != null && entry.time != null) {
+                values["date"] = entry.date
+                values["time"] = entry.time
+            }
             entry.savedAt?.let { values["reportedAt"] = Timestamp(Date(it)) }
             entry.photoName?.let {
                 values["photoName"] = it
@@ -144,6 +157,8 @@ internal class PendingReports(context: Context, private val uid: String) {
                 } else if (existing.get("issueType") != entry.issue ||
                     existing.get("location") != entry.location ||
                     existing.get("description") != entry.description ||
+                    existing.get("date") != entry.date ||
+                    existing.get("time") != entry.time ||
                     existing.get("photoName") != entry.photoName) {
                     throw FirebaseFirestoreException(
                         "This report ID already has different submitted content",

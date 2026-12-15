@@ -134,6 +134,18 @@
 
     </LinearLayout>
 
+    <TextView
+        android:id="@+id/reportMessage"
+        style="@style/EcoDorm.Text.Body"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingHorizontal="20dp"
+        android:paddingVertical="10dp"
+        android:background="@color/eco_accent_soft"
+        android:text="@string/reports_cached"
+        android:accessibilityLiveRegion="polite"
+        android:visibility="gone" />
+
     <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
