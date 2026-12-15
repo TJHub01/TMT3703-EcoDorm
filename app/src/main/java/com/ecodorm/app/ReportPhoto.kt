@@ -3,7 +3,10 @@ package com.ecodorm.app
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.Matrix
+import android.media.ExifInterface
 import java.io.File
+import java.io.IOException
 
 internal class ReportPhoto(context: Context) {
     private val directory = File(context.cacheDir, "report-photos")
@@ -27,10 +30,34 @@ internal class ReportPhoto(context: Context) {
             options.outWidth <= 0 || options.outHeight <= 0 ||
             options.outWidth.toLong() * options.outHeight > 64_000_000) return null
         options.inJustDecodeBounds = false
-        while (maxOf(options.outWidth, options.outHeight) / options.inSampleSize.coerceAtLeast(1) > 1000) {
-            options.inSampleSize = options.inSampleSize.coerceAtLeast(1) * 2
+        options.inSampleSize = 1
+        while (maxOf(options.outWidth, options.outHeight) / options.inSampleSize > 1000) {
+            options.inSampleSize *= 2
         }
-        return BitmapFactory.decodeFile(image.path, options)
+        val bitmap = BitmapFactory.decodeFile(image.path, options) ?: return null
+        val orientation = try {
+            ExifInterface(image.path).getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL)
+        } catch (_: IOException) {
+            return bitmap
+        }
+        val transform = Matrix()
+        when (orientation) {
+            ExifInterface.ORIENTATION_ROTATE_90 -> transform.setRotate(90f)
+            ExifInterface.ORIENTATION_ROTATE_180 -> transform.setRotate(180f)
+            ExifInterface.ORIENTATION_ROTATE_270 -> transform.setRotate(270f)
+            ExifInterface.ORIENTATION_FLIP_HORIZONTAL -> transform.setScale(-1f, 1f)
+            ExifInterface.ORIENTATION_FLIP_VERTICAL -> transform.setScale(1f, -1f)
+            ExifInterface.ORIENTATION_TRANSPOSE -> {
+                transform.setRotate(90f)
+                transform.postScale(-1f, 1f)
+            }
+            ExifInterface.ORIENTATION_TRANSVERSE -> {
+                transform.setRotate(270f)
+                transform.postScale(-1f, 1f)
+            }
+            else -> return bitmap
+        }
+        return Bitmap.createBitmap(bitmap, 0, 0, bitmap.width, bitmap.height, transform, true)
     }
 
     fun delete(name: String?) {

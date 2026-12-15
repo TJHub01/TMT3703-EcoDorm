@@ -65,4 +65,20 @@
     <string name="filter_time_night">Night (00:00 – 05:59)</string>
     <string name="empty_filtered_reports_title">No matching reports</string>
     <string name="empty_filtered_reports_body">Try adjusting or clearing your filters.</string>
+    <string name="invalid_email">Enter a valid email address.</string>
+    <string name="login_network_error">Check your internet connection and try again.</string>
+    <string name="login_failed">Could not sign in. Check your email and password.</string>
+    <string name="choose_issue_type">Select an issue type.</string>
+    <string name="invalid_incident">Choose a date and time in the past or present.</string>
+    <string name="demo_photo_attachment">Demo attachment · %1$s</string>
+    <string name="validated_demo_photo_attachment">Photo checked · %1$s</string>
+    <string name="photo_notice">Only photograph authorized areas. Avoid identifiable people. This demo shares the filename only.</string>
+    <string name="remove_photo">Remove photo</string>
+    <string name="save_draft">Save draft</string>
+    <string name="reported_at">Filed · %1$s</string>
+    <string name="uploaded_at">Uploaded · %1$s</string>
+    <string name="reports_error">Reports unavailable</string>
+    <string name="reports_retry">Check your connection and reopen this screen to retry.</string>
+    <string name="reports_cached">Showing saved data. Reconnect to refresh.</string>
+    <string name="reports_unavailable">Could not load online reports. Reopen to retry.</string>
 </resources>

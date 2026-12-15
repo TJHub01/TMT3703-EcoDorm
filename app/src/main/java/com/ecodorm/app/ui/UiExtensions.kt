@@ -57,7 +57,9 @@ fun TextView.bindStatusPill(status: String) {
     text = label
 
     val (bgColorRes, textColorRes) = when (label.lowercase()) {
-        "in progress" -> R.color.status_progress_bg to R.color.status_progress_text
+        "rejected" -> R.color.status_danger_bg to R.color.status_danger_text
+        "draft" -> R.color.eco_border to R.color.eco_text_primary
+        "uploading", "in progress" -> R.color.status_progress_bg to R.color.status_progress_text
         "done" -> R.color.status_done_bg to R.color.status_done_text
         else -> R.color.status_pending_bg to R.color.status_pending_text
     }
