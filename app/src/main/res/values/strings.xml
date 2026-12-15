@@ -1,12 +1,68 @@
 <resources>
     <string name="app_name">EcoDorm</string>
-    <string name="choose_issue_type">Select an issue type.</string>
-    <string name="validated_demo_photo_attachment">Photo checked · demo attachment: %1$s</string>
-    <string name="demo_photo_attachment">Demo attachment: %1$s</string>
-    <string name="demo_image_placeholder">Demo image placeholder</string>
-    <string name="remove_photo">Remove photo</string>
-    <string name="save_draft">Save Draft</string>
-    <string name="reported_at">Reported: %1$s</string>
-    <string name="submitted_at">Submitted: %1$s</string>
-    <string name="uploaded_at">Uploaded: %1$s</string>
+
+    <!-- Login -->
+    <string name="login_subtitle">Dormitory energy reporting</string>
+    <string name="email_hint">Email</string>
+    <string name="password_hint">Password</string>
+    <string name="sign_in">Sign in</string>
+    <string name="signing_in">Signing in…</string>
+
+    <!-- Dashboards -->
+    <string name="role_student">Student</string>
+    <string name="role_felo">Felo</string>
+    <string name="sign_out">Sign out</string>
+    <string name="action_submit_report">Submit report</string>
+    <string name="action_submit_report_desc">Report lights, AC, or wasted energy</string>
+    <string name="action_my_reports">My reports</string>
+    <string name="action_my_reports_desc">Track the status of your submissions</string>
+    <string name="action_all_reports">All reports</string>
+    <string name="action_all_reports_desc">Review and update dormitory energy reports</string>
+
+    <!-- Submit Report -->
+    <string name="new_report_title">New report</string>
+    <string name="issue_type_hint">Issue type</string>
+    <string name="location_hint">Location (e.g., Block B, Level 3)</string>
+    <string name="description_hint">Description</string>
+    <string name="attach_photo">Attach photo</string>
+    <string name="submit_report">Submit report</string>
+
+    <!-- Lists & Detail -->
+    <string name="my_reports_title">My reports</string>
+    <string name="all_reports_title">All reports</string>
+    <string name="report_detail_title">Report details</string>
+    <string name="empty_my_reports_title">No reports yet</string>
+    <string name="empty_my_reports_body">Submitted energy reports will appear here.</string>
+    <string name="empty_all_reports_title">No reports found</string>
+    <string name="empty_all_reports_body">There are no energy reports to review right now.</string>
+    <string name="mark_in_progress">Mark in progress</string>
+    <string name="mark_done">Mark done</string>
+    <string name="delete_report">Delete report</string>
+    <string name="delete_confirm_title">Delete this report?</string>
+    <string name="delete_confirm_message">This action cannot be undone.</string>
+    <string name="cancel">Cancel</string>
+    <string name="delete">Delete</string>
+    <string name="navigate_back">Back</string>
+    <string name="error_empty_credentials">Please enter your email and password.</string>
+    <string name="label_location">LOCATION</string>
+    <string name="label_description">DESCRIPTION</string>
+    <string name="label_date_time">DATE &amp; TIME</string>
+    <string name="label_reported_by">REPORTED BY</string>
+    <string name="label_update_status">UPDATE STATUS</string>
+
+    <!-- Date, Time & Filters -->
+    <string name="date_hint">Date</string>
+    <string name="time_hint">Time</string>
+    <string name="filter_location_hint">Filter by location</string>
+    <string name="filter_date">Date</string>
+    <string name="filter_time">Time</string>
+    <string name="filter_clear">Clear</string>
+    <string name="filter_time_dialog_title">Filter by time</string>
+    <string name="filter_time_exact">Pick specific time…</string>
+    <string name="filter_time_morning">Morning (06:00 – 11:59)</string>
+    <string name="filter_time_afternoon">Afternoon (12:00 – 17:59)</string>
+    <string name="filter_time_evening">Evening (18:00 – 23:59)</string>
+    <string name="filter_time_night">Night (00:00 – 05:59)</string>
+    <string name="empty_filtered_reports_title">No matching reports</string>
+    <string name="empty_filtered_reports_body">Try adjusting or clearing your filters.</string>
 </resources>

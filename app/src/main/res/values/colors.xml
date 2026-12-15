@@ -2,4 +2,32 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+
+    <!-- Surfaces & Borders -->
+    <color name="eco_background">#F7F8F6</color>
+    <color name="eco_surface">#FFFFFF</color>
+    <color name="eco_surface_subtle">#EEF1EC</color>
+    <color name="eco_border">#E1E5DF</color>
+    <color name="eco_border_strong">#C4CBC1</color>
+
+    <!-- Typography -->
+    <color name="eco_text_primary">#131815</color>
+    <color name="eco_text_secondary">#5D665F</color>
+    <color name="eco_text_tertiary">#89928B</color>
+
+    <!-- Brand Accent -->
+    <color name="eco_accent">#1B5E3C</color>
+    <color name="eco_accent_pressed">#14472D</color>
+    <color name="eco_accent_soft">#E6F2EB</color>
+    <color name="eco_on_accent">#FFFFFF</color>
+
+    <!-- Semantic Status -->
+    <color name="status_pending_bg">#FBF3E0</color>
+    <color name="status_pending_text">#92580A</color>
+    <color name="status_progress_bg">#EBF2FC</color>
+    <color name="status_progress_text">#1E4E8C</color>
+    <color name="status_done_bg">#E6F3EB</color>
+    <color name="status_done_text">#1B5E3C</color>
+    <color name="status_danger_bg">#FCECEB</color>
+    <color name="status_danger_text">#B42318</color>
 </resources>

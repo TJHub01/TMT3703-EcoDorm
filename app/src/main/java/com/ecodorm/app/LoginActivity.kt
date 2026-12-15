@@ -2,12 +2,13 @@ package com.ecodorm.app
 
 import android.content.Intent
 import android.os.Bundle
-import android.util.Patterns
+import android.view.View
+import android.view.inputmethod.EditorInfo
 import android.widget.Button
 import android.widget.EditText
-import android.widget.Toast
+import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
-import com.google.firebase.FirebaseNetworkException
+import com.ecodorm.app.ui.setupEdgeToEdge
 import com.google.firebase.auth.FirebaseAuth
 
 class LoginActivity : AppCompatActivity() {
@@ -17,42 +18,56 @@ class LoginActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_login)
+        setupEdgeToEdge(findViewById(R.id.rootLogin))
+
         auth = FirebaseAuth.getInstance()
 
         val etEmail = findViewById<EditText>(R.id.etEmail)
         val etPassword = findViewById<EditText>(R.id.etPassword)
+        val tvError = findViewById<TextView>(R.id.tvLoginError)
         val btnLogin = findViewById<Button>(R.id.btnLogin)
 
-        btnLogin.setOnClickListener {
+        fun attemptLogin() {
             val email = etEmail.text.toString().trim()
-            val password = etPassword.text.toString()
-            etEmail.error = if (Patterns.EMAIL_ADDRESS.matcher(email).matches()) null else "Enter a valid email address."
-            etPassword.error = if (password.isEmpty()) "Enter your password." else null
-            if (etEmail.error != null) {
-                etEmail.requestFocus()
-                return@setOnClickListener
-            }
-            if (etPassword.error != null) {
-                etPassword.requestFocus()
-                return@setOnClickListener
+            val password = etPassword.text.toString().trim()
+
+            if (email.isEmpty() || password.isEmpty()) {
+                tvError.setText(R.string.error_empty_credentials)
+                tvError.visibility = View.VISIBLE
+                return
             }
 
+            tvError.visibility = View.GONE
             btnLogin.isEnabled = false
-            auth.signInWithEmailAndPassword(email, password).addOnCompleteListener { result ->
-                if (isFinishing || isDestroyed) return@addOnCompleteListener
-                btnLogin.isEnabled = true
-                if (result.isSuccessful) {
-                    startActivity(Intent(this, MainActivity::class.java))
-                    finish()
-                } else {
-                    val message = if (result.exception is FirebaseNetworkException) {
-                        "Could not connect. Check your internet connection."
+            btnLogin.setText(R.string.signing_in)
+
+            auth.signInWithEmailAndPassword(email, password)
+                .addOnSuccessListener {
+                    val destination = if (email == "felo@ecodorm.com") {
+                        FeloDashboardActivity::class.java
                     } else {
-                        "Could not sign in. Check your email and password."
+                        StudentDashboardActivity::class.java
                     }
-                    Toast.makeText(this, message, Toast.LENGTH_LONG).show()
+                    startActivity(Intent(this, destination))
+                    finish()
                 }
+                .addOnFailureListener { e ->
+                    btnLogin.isEnabled = true
+                    btnLogin.setText(R.string.sign_in)
+                    tvError.text = e.localizedMessage ?: "Sign in failed. Please check your credentials."
+                    tvError.visibility = View.VISIBLE
+                }
+        }
+
+        etPassword.setOnEditorActionListener { _, actionId, _ ->
+            if (actionId == EditorInfo.IME_ACTION_DONE) {
+                attemptLogin()
+                true
+            } else {
+                false
             }
         }
+
+        btnLogin.setOnClickListener { attemptLogin() }
     }
 }

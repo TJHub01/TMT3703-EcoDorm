@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Surfaces & Borders -->
+    <color name="eco_background">#0E110F</color>
+    <color name="eco_surface">#161B18</color>
+    <color name="eco_surface_subtle">#1F2521</color>
+    <color name="eco_border">#262D29</color>
+    <color name="eco_border_strong">#3B4640</color>
+
+    <!-- Typography -->
+    <color name="eco_text_primary">#ECF0ED</color>
+    <color name="eco_text_secondary">#99A39C</color>
+    <color name="eco_text_tertiary">#6C766F</color>
+
+    <!-- Brand Accent -->
+    <color name="eco_accent">#4FA978</color>
+    <color name="eco_accent_pressed">#3E8E62</color>
+    <color name="eco_accent_soft">#182B21</color>
+    <color name="eco_on_accent">#0B1710</color>
+
+    <!-- Semantic Status -->
+    <color name="status_pending_bg">#2B2313</color>
+    <color name="status_pending_text">#E6B45C</color>
+    <color name="status_progress_bg">#152236</color>
+    <color name="status_progress_text">#7BB0F0</color>
+    <color name="status_done_bg">#15291E</color>
+    <color name="status_done_text">#66C48F</color>
+    <color name="status_danger_bg">#2D1716</color>
+    <color name="status_danger_text">#F07E75</color>
+</resources>
