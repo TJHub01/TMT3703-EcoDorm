@@ -20,7 +20,10 @@ import com.google.android.material.datepicker.MaterialDatePicker
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.timepicker.MaterialTimePicker
 import com.google.android.material.timepicker.TimeFormat
+import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.ListenerRegistration
+import com.google.firebase.firestore.MetadataChanges
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -76,13 +79,6 @@ class ViewReportsActivity : AppCompatActivity() {
         adapter = ReportAdapter(showReporter = true) { selectedReport ->
             val intent = Intent(this, ReportDetailActivity::class.java).apply {
                 putExtra("documentId", selectedReport.documentId)
-                putExtra("issueType", selectedReport.issueType)
-                putExtra("location", selectedReport.location)
-                putExtra("date", selectedReport.date)
-                putExtra("time", selectedReport.time)
-                putExtra("description", selectedReport.description)
-                putExtra("status", selectedReport.status)
-                putExtra("userEmail", selectedReport.userEmail)
             }
             startActivity(intent)
         }
@@ -92,9 +88,21 @@ class ViewReportsActivity : AppCompatActivity() {
         setupFilters()
     }
 
-    override fun onResume() {
-        super.onResume()
+    private var registration: ListenerRegistration? = null
+    private var loadFailed = false
+
+    override fun onStart() {
+        super.onStart()
+        if (FirebaseAuth.getInstance().currentUser?.email != FELO_EMAIL) {
+            finish()
+            return
+        }
         loadAllReports()
+    }
+
+    override fun onStop() {
+        registration?.remove()
+        super.onStop()
     }
 
     private fun setupFilters() {
@@ -237,33 +245,15 @@ class ViewReportsActivity : AppCompatActivity() {
         }
         emptyState.visibility = View.GONE
 
-        FirebaseFirestore.getInstance()
-            .collection("reports")
-            .get()
-            .addOnSuccessListener { documents ->
+        val notice = findViewById<TextView>(R.id.reportMessage)
+        registration = FirebaseFirestore.getInstance().collection("reports")
+            .addSnapshotListener(MetadataChanges.INCLUDE) { snapshot, error ->
                 progressBar.visibility = View.GONE
+                loadFailed = error != null
+                notice.visibility = if (snapshot?.metadata?.isFromCache == true) View.VISIBLE else View.GONE
                 allReports.clear()
-                documents.mapTo(allReports) { document ->
-                    ReportItem(
-                        documentId = document.id,
-                        issueType = document.getString("issueType") ?: "",
-                        location = document.getString("location") ?: "",
-                        description = document.getString("description") ?: "",
-                        date = document.getString("date") ?: "",
-                        time = document.getString("time") ?: "",
-                        status = document.getString("status") ?: "",
-                        userEmail = document.getString("userEmail") ?: ""
-                    )
-                }
+                allReports.addAll(snapshot?.documents.orEmpty().reportItems())
                 applyFilters()
-            }
-            .addOnFailureListener {
-                progressBar.visibility = View.GONE
-                if (allReports.isEmpty()) {
-                    tvEmptyTitle.setText(R.string.empty_all_reports_title)
-                    tvEmptyBody.setText(R.string.empty_all_reports_body)
-                    emptyState.visibility = View.VISIBLE
-                }
             }
     }
 
@@ -293,7 +283,10 @@ class ViewReportsActivity : AppCompatActivity() {
         adapter.submitList(filtered)
 
         if (filtered.isEmpty()) {
-            if (hasActiveFilters && allReports.isNotEmpty()) {
+            if (loadFailed) {
+                tvEmptyTitle.setText(R.string.reports_error)
+                tvEmptyBody.setText(R.string.reports_retry)
+            } else if (hasActiveFilters && allReports.isNotEmpty()) {
                 tvEmptyTitle.setText(R.string.empty_filtered_reports_title)
                 tvEmptyBody.setText(R.string.empty_filtered_reports_body)
             } else {

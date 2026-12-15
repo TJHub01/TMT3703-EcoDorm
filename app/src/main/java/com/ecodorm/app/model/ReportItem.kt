@@ -8,5 +8,8 @@ data class ReportItem(
     val date: String = "",
     val time: String = "",
     val status: String,
-    val userEmail: String
+    val userEmail: String,
+    val localId: String? = null,
+    val actionHint: String = "",
+    val submittedAt: Long? = null
 )

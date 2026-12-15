@@ -43,11 +43,13 @@ class PendingReportsTest {
             assertEquals(draft, reopened.entry(draft.id))
             val updated = requireNotNull(reopened.save(
                 "Light Left On", "Study room", "Lights on after closing",
-                "ecodorm_123.jpg", isDraft = true, draftId = draft.id
+                "ecodorm_123.jpg", isDraft = true, draftId = draft.id, date = "2026-10-05", time = "18:30"
             ))
             assertEquals(draft.id, updated.id)
             assertEquals(updated, reports.entries().single())
             assertEquals("ecodorm_123.jpg", updated.photoName)
+            assertEquals("2026-10-05", updated.date)
+            assertEquals("18:30", updated.time)
             assertTrue(requireNotNull(updated.savedAt) > 0)
             assertTrue(reopened.deleteDraft(updated.id))
             assertNull(reports.entry(draft.id))

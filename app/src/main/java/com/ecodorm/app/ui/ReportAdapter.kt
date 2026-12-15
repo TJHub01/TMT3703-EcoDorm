@@ -33,10 +33,13 @@ class ReportAdapter(
         private val tvDateTime: TextView = itemView.findViewById(R.id.tvItemDateTime)
         private val tvDescription: TextView = itemView.findViewById(R.id.tvItemDescription)
         private val layoutReporter: View = itemView.findViewById(R.id.layoutItemReporter)
+        private val action: TextView = itemView.findViewById(R.id.tvItemAction)
         private val tvReporter: TextView = itemView.findViewById(R.id.tvItemReporter)
 
         fun bind(item: ReportItem) {
             tvIssueType.text = item.issueType.ifBlank { "Energy Report" }
+            action.text = item.actionHint
+            action.visibility = if (item.actionHint.isEmpty()) View.GONE else View.VISIBLE
             tvStatus.bindStatusPill(item.status)
             tvLocation.text = item.location.ifBlank { "Unspecified location" }
 
